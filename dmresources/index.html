@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>每日更新 · 国漫追更日历</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #0f0f13;
+            padding: 20px;
+            color: #e2e8f0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 10px 30px;
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+            color: #3b82f6;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #9ca3af;
+            font-size: 1rem;
+        }
+
+        .today-tip {
+            text-align: center;
+            margin: -10px auto 20px auto;
+            padding: 8px 16px;
+            background: rgba(59,130,246,0.15);
+            border-radius: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            width: fit-content;
+            font-size: 0.9rem;
+            color: #60a5fa;
+            font-weight: 500;
+        }
+
+        .week-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #2d2d3a;
+            padding-bottom: 12px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #9ca3af;
+        }
+
+        .tab-btn:hover {
+            background: #2d2d3a;
+            color: #c084fc;
+        }
+
+        .tab-btn.active {
+            background: #8b5cf6;
+            color: white;
+            box-shadow: 0 4px 12px rgba(139,92,246,0.3);
+        }
+
+        .week-panel {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .week-panel.active-panel {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .resource-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 10px;
+        }
+
+        .resource-item {
+            background: #1a1a24;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #2d2d3a;
+        }
+
+        .resource-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.4);
+            border-color: #3d3d4e;
+        }
+
+        .item-image {
+            flex-shrink: 0;
+            width: 120px;
+            height: 120px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #2d2d3a;
+        }
+
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .item-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .item-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #f1f5f9;
+        }
+
+        .update-time {
+            font-size: 0.8rem;
+            color: #fbbf24;
+            background: rgba(251,191,36,0.15);
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            width: fit-content;
+        }
+
+        .links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 4px;
+        }
+
+        .link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #2d2d3a;
+            padding: 8px 16px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .link-btn.quark {
+            background: rgba(251,146,60,0.2);
+            color: #fb923c;
+            border: 1px solid rgba(251,146,60,0.3);
+        }
+
+        .link-btn.quark:hover {
+            background: rgba(251,146,60,0.35);
+            transform: scale(1.02);
+        }
+
+        .link-btn.uc {
+            background: rgba(34,197,94,0.15);
+            color: #4ade80;
+            border: 1px solid rgba(34,197,94,0.3);
+        }
+
+        .link-btn.uc:hover {
+            background: rgba(34,197,94,0.3);
+            transform: scale(1.02);
+        }
+
+        .empty-tip {
+            text-align: center;
+            padding: 60px 20px;
+            background: #1a1a24;
+            border-radius: 32px;
+            color: #9ca3af;
+            border: 1px solid #2d2d3a;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 20px;
+            color: #6b7280;
+            font-size: 0.8rem;
+            border-top: 1px solid #2d2d3a;
+        }
+
+        @media (max-width: 600px) {
+            .resource-item {
+                flex-direction: column;
+            }
+            .item-image {
+                width: 100%;
+                height: 160px;
+            }
+            .links {
+                flex-direction: column;
+                gap: 8px;
+            }
+            .link-btn {
+                justify-content: center;
+            }
+            .today-tip {
+                gap: 6px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📁 每日更新 · 国漫追更日历</h1>
+        <p>保存网址，以防走丢：dmresources.pages.dev</p>
+    </div>
+
+    <div id="todayTip" class="today-tip" style="display: none;">
+        <span id="todayTipText"></span>
+        <span id="liveClock" style="background: rgba(0,0,0,0.3); padding: 2px 8px; border-radius: 20px; font-family: monospace; font-size: 0.85rem;"></span>
+    </div>
+
+    <div class="week-tabs" id="tabContainer"></div>
+    <div id="panelsContainer"></div>
+
+    <!-- 免责声明 -->
+    <div style="max-width: 1200px; margin: 40px auto 0; padding: 20px; border-top: 1px solid #2d2d3a; font-size: 0.75rem; color: #9ca3af; text-align: center; line-height: 1.6;">
+        <p style="font-weight: 600; margin-bottom: 8px; color: #c084fc;">📢 免责声明</p>
+        <p>本站所有资源均来源于网络公开分享，<strong>仅供个人学习与交流使用，严禁用于任何商业用途</strong>（包括但不限于售卖、租赁、上传至盈利性平台等）。</p>
+        <p>请在下载后 <strong>24 小时内删除</strong> 相关内容，并支持购买正版。商业使用所引发的一切纠纷与法律责任，均由使用者自行承担，<strong>本站及资源提供者不承担任何连带责任</strong>。</p>
+        <p><strong>本站不保证资源的绝对有效性、时效性或完整性</strong>，链接可能随时失效，请用户自行甄别。</p>
+    </div>
+
+    <footer>⚡ 点击链接跳转网盘 · 追更不迷路</footer>
+</div>
+
+<script>
+    // ==========================================
+    // 【资源仓库】—— 每个资源只定义一次，自动分配到对应的星期
+    // 格式：{ name, img, updateRule, uc, quark }
+    // updateRule: 数字1-7=星期几，8-18=时间，空格分隔
+    // 例如 "2 6 10" = 周二、周六 10点更新
+    // ==========================================
+    const animeList = [
+        // 周一更新
+        { name: "吞噬星空", img: "https://i.postimg.cc/wBScyVgH/118.jpg", updateRule: "1 18", uc: "https://drive.uc.cn/s/17063681abd64?public=1", quark: "https://pan.quark.cn/s/f8f87103149d" },
+        { name: "逆天至尊", img: "https://i.postimg.cc/ry5g4vdM/1-5-10.webp", updateRule: "1 5 10", uc: "", quark: "https://pan.quark.cn/s/bc66e0085fb0" },
+        { name: "无上神帝", img: "https://i.postimg.cc/qM0wxjn0/1-5-10wu-shang-shen-di.webp", updateRule: "1 5 10", uc: "", quark: "https://pan.quark.cn/s/202da5996aaa" },
+        { name: "灵武大陆", img: "https://i.postimg.cc/Y2Q8FJ4q/1-5-10ling-wu-da-lu.webp", updateRule: "1 5 10", uc: "", quark: "https://pan.quark.cn/s/4f3022be2a97" },
+
+        // 周二更新
+        { name: "遮天", img: "https://i.postimg.cc/C1kCjqx6/218.png", updateRule: "2 18", uc: "https://drive.uc.cn/s/8544919de6b14?public=1", quark: "https://pan.quark.cn/s/5daca86c9310" },
+        { name: "炼气十万年", img: "https://i.postimg.cc/FsmpVDc5/2-6-10lian-qi-shi-wan-nian.webp", updateRule: "2 6 10", uc: "", quark: "https://pan.quark.cn/s/cc6372668c85" },
+        { name: "紫川 第2季", img: "https://i.postimg.cc/DyF6PBsm/3-10zi-chuan-di2ji.webp", updateRule: "2 10", uc: "", quark: "https://pan.quark.cn/s/4f03ec1f517a" },
+        { name: "修仙者大战超能力", img: "https://i.postimg.cc/GhrKxqYR/2-4-6-10xiu-xian-zhe-da-zhan-chao-neng-li.webp", updateRule: "2 4 6 10", uc: "", quark: "https://pan.quark.cn/s/b66fd790608d" },
+        { name: "万界独尊", img: "https://i.postimg.cc/gkdsHNRG/2-6-10wan-jie-du-zun.webp", updateRule: "2 6 10", uc: "", quark: "https://pan.quark.cn/s/afdad8d41bdb" },
+        { name: "盗妖行", img: "https://i.postimg.cc/KYdrkNFH/249dao-yao-xing.webp", updateRule: "2 4 9", uc: "", quark: "https://pan.quark.cn/s/cb713f7aea3d" },
+
+        // 周三更新
+        { name: "师兄啊师兄", img: "https://i.postimg.cc/J4mx5PJs/3-10shi-xiong-a-shi-xiong.webp", updateRule: "3 10", uc: "", quark: "https://pan.quark.cn/s/13d83522d546" },
+        { name: "斗罗大陆5动态漫", img: "https://i.postimg.cc/HsHz9B5x/3-12.jpg", updateRule: "3 12", uc: "", quark: "https://pan.quark.cn/s/a26222ebe012" },
+        { name: "搜神记", img: "https://i.postimg.cc/pXxCJq8d/3-9sou-shen-ji.webp", updateRule: "3 9", uc: "", quark: "https://pan.quark.cn/s/28df9a837cd0" },
+        { name: "龙破九天", img: "https://i.postimg.cc/FsmpVDcr/3-4-10long-po-jiu-tian.webp", updateRule: "3 4 10", uc: "", quark: "https://pan.quark.cn/s/3f8506fa1a6a" },
+        { name: "剑来", img: "https://i.postimg.cc/d3v4SB71/wei-xin-tu-pian-20260303203646-540-6.jpg", updateRule: "3 18", uc: "", quark: "https://pan.quark.cn/s/a78c2df502f9" },
+        { name: "都市古仙医", img: "https://i.postimg.cc/sDcc679L/37-10dou-shi-gu-xian-yi.webp", updateRule: "3 7 10", uc: "", quark: "https://pan.quark.cn/s/55d7816d793a" },
+
+        // 周四更新
+        { name: "完美世界", img: "https://i.postimg.cc/FzvyGHYV/418.jpg", updateRule: "4 18", uc: "https://drive.uc.cn/s/e9a09bfcd23f4?public=1", quark: "https://pan.quark.cn/s/b6355b27cf05" },
+        { name: "神墓年番", img: "https://i.postimg.cc/YqkRzbgg/5-10shen-mu-nian-fan.webp", updateRule: "4 10", uc: "", quark: "https://pan.quark.cn/s/0160c808a574" },
+        { name: "将夜", img: "https://i.postimg.cc/ZKcc7pFp/4-11.jpg", updateRule: "4 11", uc: "", quark: "https://pan.quark.cn/s/f6320b3eea6b" },
+        { name: "星辰变", img: "", updateRule: "4 10", uc: "https://drive.uc.cn/s/d4bb90ab2c6c4?public=1", quark: "https://pan.quark.cn/s/414f72e4bd62" },
+        { name: "盘龙", img: "", updateRule: "4 10", uc: "", quark: "https://pan.quark.cn/s/f39a9fb829e5" },
+        { name: "仙武帝尊", img: "", updateRule: "4 10", uc: "", quark: "https://pan.quark.cn/s/0d5fd9dd606c" },
+        { name: "驭灵师", img: "https://i.postimg.cc/tCykN2PW/4-11yu-ling-shi.webp", updateRule: "4 11", uc: "", quark: "https://pan.quark.cn/s/786d92844d0c" },
+        { name: "丹道至尊", img: "https://i.postimg.cc/htt0Hvpw/49dan-dao-zhi-zun.webp", updateRule: "4 9", uc: "", quark: "https://pan.quark.cn/s/6e27f151e923" },
+
+        // 周五更新
+        { name: "斗罗大陆2绝世唐门", img: "https://i.postimg.cc/Y0768CvZ/518.jpg", updateRule: "5 18", uc: "https://drive.uc.cn/s/8abd3b7a19a14?public=1", quark: "https://pan.quark.cn/s/fd4907ed1807" },
+        { name: "深空彼岸", img: "https://i.postimg.cc/hPrryTbQ/5-11shen-kong-bi-an9.webp", updateRule: "5 11", uc: "", quark: "https://pan.quark.cn/s/7665113b7d78" },
+        { name: "大主宰", img: "https://i.postimg.cc/VkkF3vD3/59da-zhu-zai.webp", updateRule: "5 9", uc: "", quark: "https://pan.quark.cn/s/f0eda18da719" },
+        { name: "沧源图", img: "https://i.postimg.cc/mDC3QHg5/5-10wei-xin-tu-pian-20260508102513-927-6.jpg", updateRule: "5 10", uc: "", quark: "https://pan.quark.cn/s/2cdea1e8cf81" },
+        { name: "永生", img: "https://i.postimg.cc/ZKcc7pFf/6-10yong-sheng.webp", updateRule: "5 10", uc: "", quark: "https://pan.quark.cn/s/fca17ed60f8a" },
+        { name: "一人之下6", img: "https://i.postimg.cc/02ffWDdM/5-10yi-ren-zhi-xia6.webp", updateRule: "5 10", uc: "", quark: "https://pan.quark.cn/s/ef212786819a" },
+
+        // 周六更新
+        { name: "斗破苍穹", img: "https://i.postimg.cc/qqrsQvNY/618.jpg", updateRule: "6 18", uc: "https://drive.uc.cn/s/03d842ed67da4?public=1", quark: "https://pan.quark.cn/s/6d09ec76cbb6" },
+        { name: "仙武传", img: "https://i.postimg.cc/RVRRsKQL/6-10.webp", updateRule: "6 10", uc: "", quark: "https://pan.quark.cn/s/7dd526a62a89" },
+        { name: "择天记", img: "https://i.postimg.cc/R03LZ8rg/69.jpg", updateRule: "6 9", uc: "", quark: "https://pan.quark.cn/s/9a8b026cb9cd" },
+        { name: "凡人修仙传", img: "https://i.postimg.cc/RCGQYwfL/fan-ren-xiu-xian-chuan6.jpg", updateRule: "6 11", uc: "", quark: "https://pan.quark.cn/s/3c79b780b1cd" },
+        { name: "光阴之外", img: "https://i.postimg.cc/vTyrXZ1M/618.jpg", updateRule: "6 18", uc: "", quark: "https://pan.quark.cn/s/7aff7fd9b26e" },
+
+        // 周日更新
+        { name: "仙逆", img: "https://i.postimg.cc/XqWfxYZN/718.jpg", updateRule: "7 18", uc: "https://drive.uc.cn/s/a6e01f2699d94?public=1", quark: "https://pan.quark.cn/s/ba6f478a5351" },
+        { name: "牧神记", img: "https://i.postimg.cc/hvnLMtJP/711.jpg", updateRule: "7 11", uc: "https://drive.uc.cn/s/fa2437a276ff4?public=1", quark: "https://pan.quark.cn/s/7f5d48377395" }
+    ];
+
+    // ==========================================
+    // 下面代码会自动处理，您不需要修改
+    // ==========================================
+
+    const weekMap = { 1:"星期一", 2:"星期二", 3:"星期三", 4:"星期四", 5:"星期五", 6:"星期六", 7:"星期日" };
+    const weekOrder = ["星期一","星期二","星期三","星期四","星期五","星期六","星期日"];
+
+    // 获取当前星期几（1-7）
+    const today = new Date().getDay();
+    const defaultDayIndex = (today === 0 ? 6 : today - 1); // 周日为0，映射到星期六
+    const defaultDay = weekOrder[defaultDayIndex];
+
+    function parseUpdateRule(rule) {
+        if (!rule) return { days: [], time: "" };
+        const parts = rule.trim().split(/\s+/);
+        const days = [];
+        let time = "";
+        for (let p of parts) {
+            let num = parseInt(p, 10);
+            if (!isNaN(num) && num >= 1 && num <= 18) {
+                if (num >= 1 && num <= 7) {
+                    days.push(num);
+                } else {
+                    time = p + ":00";
+                }
+            }
+        }
+        return { days, time };
+    }
+
+    // 使用 Set 记录已添加的资源名称，防止重复
+    const addedNames = {
+        "星期一": new Set(), "星期二": new Set(), "星期三": new Set(), 
+        "星期四": new Set(), "星期五": new Set(), "星期六": new Set(), "星期日": new Set()
+    };
+
+    const resourcesByDay = {
+        "星期一": [], "星期二": [], "星期三": [], "星期四": [], "星期五": [], "星期六": [], "星期日": []
+    };
+
+    // 定义排序优先级（用于固定顺序）
+    const priorityOrder = {
+        "星期一": ["吞噬星空", "逆天至尊", "无上神帝", "灵武大陆"],
+        "星期二": ["遮天", "炼气十万年", "紫川 第2季", "修仙者大战超能力", "万界独尊", "盗妖行"],
+        "星期三": ["师兄啊师兄", "斗罗大陆5动态漫", "搜神记", "龙破九天", "剑来", "都市古仙医"],
+        "星期四": ["完美世界", "神墓年番", "将夜", "星辰变", "盘龙", "仙武帝尊", "驭灵师", "丹道至尊"],
+        "星期五": ["斗罗大陆2绝世唐门", "深空彼岸", "大主宰", "沧源图", "永生", "一人之下6"],
+        "星期六": ["斗破苍穹", "仙武传", "择天记", "凡人修仙传", "光阴之外"],
+        "星期日": ["仙逆", "牧神记"]
+    };
+
+    animeList.forEach(anime => {
+        const { days, time } = parseUpdateRule(anime.updateRule);
+        if (days.length === 0) return;
+        const dayNames = days.map(d => weekMap[d].replace("星期", "周")).join("、");
+        const timeText = time ? `📅 更新：${dayNames} ${time}` : `📅 更新：${dayNames}`;
+        
+        days.forEach(dayNum => {
+            const dayName = weekMap[dayNum];
+            if (dayName && resourcesByDay[dayName]) {
+                if (!addedNames[dayName].has(anime.name)) {
+                    addedNames[dayName].add(anime.name);
+                    resourcesByDay[dayName].push({
+                        name: anime.name,
+                        img: anime.img,
+                        updateTime: timeText,
+                        uc: anime.uc || "",
+                        quark: anime.quark || ""
+                    });
+                }
+            }
+        });
+    });
+
+    for (let day in resourcesByDay) {
+        const order = priorityOrder[day] || [];
+        if (order.length > 0) {
+            resourcesByDay[day].sort((a, b) => {
+                const indexA = order.indexOf(a.name);
+                const indexB = order.indexOf(b.name);
+                if (indexA === -1 && indexB === -1) return 0;
+                if (indexA === -1) return 1;
+                if (indexB === -1) return -1;
+                return indexA - indexB;
+            });
+        }
+    }
+
+    let currentActiveDay = defaultDay;
+
+    // 更新今日提示和时钟
+    function updateClock() {
+        const tipDiv = document.getElementById("todayTip");
+        const tipTextSpan = document.getElementById("todayTipText");
+        const clockSpan = document.getElementById("liveClock");
+        
+        if (!tipDiv || !tipTextSpan || !clockSpan) return;
+        
+        // 检查当前显示的星期是否是当天
+        const activeBtn = document.querySelector(".tab-btn.active");
+        const currentDay = activeBtn ? activeBtn.textContent : defaultDay;
+        
+        if (currentDay === defaultDay) {
+            tipDiv.style.display = "flex";
+            tipTextSpan.innerHTML = `📅 今日更新（${defaultDay}）`;
+            // 更新时间
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            clockSpan.innerHTML = `${hours}:${minutes}:${seconds}`;
+        } else {
+            tipDiv.style.display = "none";
+        }
+    }
+
+    function renderPage() {
+        const tabContainer = document.getElementById("tabContainer");
+        const panelsContainer = document.getElementById("panelsContainer");
+        tabContainer.innerHTML = "";
+        panelsContainer.innerHTML = "";
+
+        weekOrder.forEach((day, idx) => {
+            const btn = document.createElement("button");
+            btn.className = "tab-btn";
+            if (day === defaultDay) btn.classList.add("active");
+            btn.textContent = day;
+            btn.dataset.day = day;
+            btn.addEventListener("click", () => {
+                currentActiveDay = day;
+                switchTab(day);
+                updateClock(); // 点击时更新提示和时钟
+            });
+            tabContainer.appendChild(btn);
+
+            const panel = document.createElement("div");
+            panel.className = "week-panel";
+            if (day === defaultDay) panel.classList.add("active-panel");
+            panel.id = `panel-${day}`;
+
+            const resources = resourcesByDay[day] || [];
+            if (resources.length === 0) {
+                panel.innerHTML = `<div class="empty-tip">✨ 今日暂无资源，敬请期待 ✨</div>`;
+            } else {
+                const list = document.createElement("div");
+                list.className = "resource-list";
+                resources.forEach(res => {
+                    const item = document.createElement("div");
+                    item.className = "resource-item";
+
+                    const imgBox = document.createElement("div");
+                    imgBox.className = "item-image";
+                    const img = document.createElement("img");
+                    img.src = res.img && res.img.trim() !== "" ? res.img : "https://picsum.photos/id/20/400/400";
+                    img.alt = res.name || "资源封面";
+                    img.loading = "lazy";
+                    img.onerror = () => { img.src = "https://picsum.photos/id/20/400/400"; };
+                    imgBox.appendChild(img);
+
+                    const infoBox = document.createElement("div");
+                    infoBox.className = "item-info";
+                    const title = document.createElement("div");
+                    title.className = "item-title";
+                    title.innerText = res.name || "未命名";
+                    
+                    const timeSpan = document.createElement("div");
+                    timeSpan.className = "update-time";
+                    timeSpan.innerText = res.updateTime;
+
+                    const linksBox = document.createElement("div");
+                    linksBox.className = "links";
+
+                    if (res.quark && res.quark.trim() !== "") {
+                        const quarkLink = document.createElement("a");
+                        quarkLink.href = res.quark;
+                        quarkLink.target = "_blank";
+                        quarkLink.className = "link-btn quark";
+                        quarkLink.innerText = "📁 夸克网盘 · 点击直达";
+                        linksBox.appendChild(quarkLink);
+                    }
+
+                    if (res.uc && res.uc.trim() !== "") {
+                        const ucLink = document.createElement("a");
+                        ucLink.href = res.uc;
+                        ucLink.target = "_blank";
+                        ucLink.className = "link-btn uc";
+                        ucLink.innerText = "📁 UC网盘 · 点击直达";
+                        linksBox.appendChild(ucLink);
+                    }
+
+                    if ((!res.quark || res.quark.trim() === "") && (!res.uc || res.uc.trim() === "")) {
+                        const noLink = document.createElement("span");
+                        noLink.className = "link-btn";
+                        noLink.style.background = "#2d2d3a";
+                        noLink.style.color = "#9ca3af";
+                        noLink.innerText = "⚠️ 暂无链接";
+                        linksBox.appendChild(noLink);
+                    }
+
+                    infoBox.appendChild(title);
+                    infoBox.appendChild(timeSpan);
+                    infoBox.appendChild(linksBox);
+                    item.appendChild(imgBox);
+                    item.appendChild(infoBox);
+                    list.appendChild(item);
+                });
+                panel.appendChild(list);
+            }
+            panelsContainer.appendChild(panel);
+        });
+        
+        // 页面渲染完成后，启动时钟
+        updateClock();
+        setInterval(updateClock, 1000);
+    }
+
+    function switchTab(day) {
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+            btn.dataset.day === day ? btn.classList.add("active") : btn.classList.remove("active");
+        });
+        document.querySelectorAll(".week-panel").forEach(panel => panel.classList.remove("active-panel"));
+        const activePanel = document.getElementById(`panel-${day}`);
+        if (activePanel) activePanel.classList.add("active-panel");
+    }
+
+    renderPage();
+</script>
+</body>
+</html>
